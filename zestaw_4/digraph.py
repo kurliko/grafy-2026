@@ -117,12 +117,31 @@ def print_weighted_adjacency_list(g, w):
         print(f"{u + 1}: {', '.join(neighbors)}")
 
 
-# rysuje digraf na okręgu; łuki zakrzywione, żeby u -> v i v -> u się nie nakładały
-def draw_digraph(g, w=None):
+def _spread_arc_labels(ax, arc_labels, rad):
+    ax.figure.draw_without_rendering()
+    padding = 2 * ax.figure.dpi / 72
+    occupied = []
+
+    for label, (x_u, y_u), (x_v, y_v) in arc_labels:
+        dx = x_v - x_u
+        dy = y_v - y_u
+        for t in (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8):
+            bend = 2 * t * (1 - t) * rad
+            label.set_position((x_u + t * dx + bend * dy, y_u + t * dy - bend * dx))
+            bounds = label.get_window_extent().padded(padding)
+            if not any(bounds.overlaps(other) for other in occupied):
+                break
+        occupied.append(bounds)
+
+
+# domyślnie rysuje na okręgu; łuki zakrzywione, żeby u -> v i v -> u się nie nakładały
+def draw_digraph(g, w=None, *, positions=None):
     n = len(g.adjacency_list)
-    positions = circle_positions(n)
+    if positions is None:
+        positions = circle_positions(n)
     fig, ax = plt.subplots(figsize=(7, 7))
     rad = 0.15
+    arc_labels = []
 
     for u, v in g.edges():
         x_u, y_u = positions[u]
@@ -132,13 +151,10 @@ def draw_digraph(g, w=None):
                                     shrinkB=13, connectionstyle=f"arc3,rad={rad}"),
                     zorder=1)
         if w is not None:
-            # środek krzywej Béziera arc3 leży w połowie odcinka przesunięty o 0.5 * rad * (dy, -dx)
-            dx = x_v - x_u
-            dy = y_v - y_u
-            label_x = (x_u + x_v) / 2 + 0.5 * rad * dy
-            label_y = (y_u + y_v) / 2 - 0.5 * rad * dx
-            ax.text(label_x, label_y, str(w[u][v]), ha="center", va="center", fontsize=8,
-                    bbox=dict(facecolor="white", edgecolor="none", pad=0.5), zorder=3)
+            label = ax.text((x_u + x_v) / 2, (y_u + y_v) / 2, str(w[u][v]),
+                            ha="center", va="center", fontsize=8,
+                            bbox=dict(facecolor="white", edgecolor="none", pad=0.2), zorder=3)
+            arc_labels.append((label, (x_u, y_u), (x_v, y_v)))
 
     for i in range(n):
         x, y = positions[i]
@@ -148,6 +164,8 @@ def draw_digraph(g, w=None):
     ax.set_aspect("equal")
     ax.margins(0.15)
     ax.axis("off")
+    if arc_labels:
+        _spread_arc_labels(ax, arc_labels, rad)
     return ax
 
 

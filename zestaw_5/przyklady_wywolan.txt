@@ -1,0 +1,12 @@
+Przykłady wywołań, zestaw 5
+
+python -m zestaw_5.zadanie_1 2
+    -> sieć z dwiema warstwami pośrednimi, rysunek z przepustowościami łuków
+
+python -m zestaw_5.zadanie_2
+    -> sieć z dane/siec.txt (rys. 1 w input_5.pdf), maksymalny przepływ 19 i rysunek
+       z etykietami przepływ/przepustowość
+
+python -m zestaw_5.zadanie_2 4
+    -> losowa sieć z czterema warstwami pośrednimi, maksymalny przepływ
+       w terminalu i rysunek z etykietami przepływ/przepustowość
